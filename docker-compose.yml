@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  user-service:
+    build: ./microservices/user_service
+    ports:
+      - "8001:8001"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+    depends_on:
+      - mongo
+
+  product-service:
+    build: ./microservices/product_service
+    ports:
+      - "8002:8002"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+    depends_on:
+      - mongo
+
+  cart-service:
+    build: ./microservices/cart_service
+    ports:
+      - "8003:8003"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - PRODUCT_SERVICE_URL=http://product-service:8002
+      - DELIVERY_SERVICE_URL=http://delivery-service:8004
+    restart: always
+    depends_on:
+      - mongo
+      - product-service
+
+  delivery-service:
+    build: ./microservices/delivery_service
+    ports:
+      - "8004:8004"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_data:

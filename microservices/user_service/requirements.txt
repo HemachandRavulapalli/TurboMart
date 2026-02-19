@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+pymongo
+email_validator
+python-multipart
+passlib[bcrypt]
